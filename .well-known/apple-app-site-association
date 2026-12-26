@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["DMP5A6NNSZ.com.1g4r.ski"],
+        "components": [
+          { "/": "/ami" },
+          { "/": "/ami/*" },
+          { "/": "/invite" },
+          { "/": "/niveau" },
+          { "/": "/journee" },
+          { "/": "/descente" },
+          { "/": "/objectif" },
+          { "/": "/defi/*" }
+        ]
+      }
+    ]
+  }
+}
