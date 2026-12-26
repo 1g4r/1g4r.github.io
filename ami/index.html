@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Viens skier avec moi</title>
+<meta name="description" content="Une invitation dans l’app Ski, pour iPhone.">
+<meta property="og:title" content="Viens skier avec moi">
+<meta property="og:description" content="Une invitation dans l’app Ski, pour iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://1g4r.github.io/ami/">
+<meta property="og:image" content="https://1g4r.github.io/ami/carte.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+  :root { --paper: #f2f2f7; --box: #fff; --ink: #16181d; --soft: #5c626d; --red: #c8102e; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #000; --box: #1c1c1e; --ink: #f4f5f7; --soft: #a7adb8; --red: #d9223b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.4 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 27rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  .card { position: relative; overflow: hidden; border-radius: 1.75rem; min-height: 15rem; padding: 1.5rem 1.5rem 3.25rem; display: flex; flex-direction: column; justify-content: center; color: #fff; background: #c01530 url(carte.png) 100% 100% / cover no-repeat; }
+  .card h1 { margin: 0; max-width: 58%; font: 700 1.875rem/1.1 ui-rounded, -apple-system, system-ui, sans-serif; overflow-wrap: anywhere; }
+  .card p { margin: .4rem 0 0; max-width: 58%; font-weight: 600; }
+  .step { margin-top: 1rem; padding: 1.1rem; border-radius: 1.5rem; background: var(--box); }
+  .step h2 { margin: 0 0 .8rem; font-size: 1.0625rem; }
+  .step h2:only-child { margin: 0; }
+  .step p { margin: .7rem 0 0; color: var(--soft); font-size: .9375rem; }
+  .button { display: block; padding: .95rem; border-radius: 2rem; background: var(--red); color: #fff; font-weight: 600; text-align: center; text-decoration: none; }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  p a { color: inherit; display: inline-block; padding: .5rem 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="who">Viens skier</h1>
+    <p id="what">avec moi</p>
+  </div>
+  <div class="step" id="phone" hidden><h2 data-t="phone">Ouvre ce lien sur ton iPhone.</h2></div>
+  <div class="step">
+    <h2 data-t="one">1. Installe Ski</h2>
+    <a class="button" href="https://testflight.apple.com/join/rbdF4HCK" data-t="get">Installer Ski</a>
+    <p data-t="how">C’est gratuit. L’app passe par TestFlight, d’Apple.</p>
+  </div>
+  <div class="step" id="open" hidden>
+    <h2 data-t="two">2. Reviens ici</h2>
+    <a class="button" id="app" data-t="open">Ouvrir l’invitation</a>
+    <p><a id="cloud" data-t="cloud">Rien ne se passe ? Ouvrir avec iCloud</a></p>
+  </div>
+  <div class="step" id="broken" hidden><h2 data-t="broken">Ce lien est incomplet. Demande-le de nouveau.</h2></div>
+</main>
+<script>
+  const english = {
+    phone: 'Open this link on your iPhone.', one: '1. Install Ski', get: 'Get Ski',
+    how: 'It is free. The app comes through TestFlight, by Apple.', two: '2. Come back here',
+    open: 'Open the invitation', cloud: 'Nothing happens? Open with iCloud', broken: 'This link is incomplete. Ask for it again.'
+  };
+  const isEnglish = !/^fr/i.test(navigator.language || '');
+  const $ = id => document.getElementById(id);
+  if (isEnglish) {
+    document.documentElement.lang = 'en';
+    document.title = 'Come and ski with me';
+    $('who').textContent = 'Come and ski';
+    $('what').textContent = 'with me';
+    for (const one of document.querySelectorAll('[data-t]')) one.textContent = english[one.dataset.t];
+  }
+  // After the "#": the link of iCloud, then the name. See FriendInviteLink.swift.
+  function read(text) {
+    try {
+      const bytes = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+      return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes, c => c.charCodeAt(0)));
+    } catch { return null; }
+  }
+  function show() {
+    const code = location.hash.slice(1), parts = code.split('.');
+    const link = read(parts[0]), name = parts[1] ? read(parts[1]) : null;
+    const isGood = !!link && /^https:\/\/([a-z0-9-]+\.)+icloud\.com(\.cn)?\/share\//.test(link) && /^[A-Za-z0-9_.-]+$/.test(code);
+    $('open').hidden = !isGood;
+    $('broken').hidden = isGood;
+    if (!isGood) return;
+    $('app').href = 'com.1g4r.ski://ami#' + code;
+    $('cloud').href = link;
+    if (name) {
+      $('who').textContent = name.slice(0, 40);
+      $('what').textContent = isEnglish ? 'invites you to ski' : 't’invite à skier';
+    }
+  }
+  show();
+  addEventListener('hashchange', show);
+  $('phone').hidden = /iPhone|iPod/.test(navigator.userAgent);
+</script>
+</body>
+</html>
